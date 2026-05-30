@@ -1,0 +1,114 @@
+# ============================================
+# docker-compose.yml — Student Task Manager
+# ============================================
+# Starts 3 containers:
+#   mysql    — MySQL 8 database
+#   backend  — Spring Boot API (depends on mysql)
+#   frontend — React app via Nginx (depends on backend)
+#
+# Usage:
+#   docker-compose up --build       # build + start all
+#   docker-compose up -d            # start in background
+#   docker-compose down             # stop all
+#   docker-compose down -v          # stop + delete volumes (clears DB)
+#   docker-compose logs backend     # view backend logs
+# ============================================
+
+version: '3.8'
+
+services:
+
+  # ==========================================
+  # MySQL Database
+  # ==========================================
+  mysql:
+    image: mysql:8.0
+    container_name: taskmanager-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-taskmanager_db}
+      MYSQL_USER: ${MYSQL_USER:-taskuser}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-taskpass}
+    ports:
+      - "3306:3306"   # Expose to host for tools like DBeaver/MySQL Workbench
+    volumes:
+      - mysql_data:/var/lib/mysql   # Persist data between restarts
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-rootpass}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - taskmanager-net
+
+  # ==========================================
+  # Spring Boot Backend
+  # ==========================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: taskmanager-backend
+    restart: unless-stopped
+    # Only start backend after MySQL is healthy
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      # Database
+      MYSQL_HOST: mysql              # Container name resolves in Docker network
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-taskmanager_db}
+      MYSQL_USER: ${MYSQL_USER:-taskuser}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-taskpass}
+      # JWT
+      JWT_SECRET: ${JWT_SECRET:-mySecretKey12345678901234567890123456789012}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+      # CORS — allow frontend container
+      CORS_ORIGINS: http://localhost:3000,http://frontend
+    ports:
+      - "8080:8080"
+    networks:
+      - taskmanager-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:8080/api-docs || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # ==========================================
+  # React Frontend (Nginx)
+  # ==========================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # API URL used inside the browser — must be accessible from the user's machine
+        REACT_APP_API_URL: ${REACT_APP_API_URL:-http://localhost:8080}
+    container_name: taskmanager-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:80"   # Nginx listens on 80 inside, mapped to 3000 outside
+    networks:
+      - taskmanager-net
+
+# ==========================================
+# Persistent volumes
+# ==========================================
+volumes:
+  mysql_data:
+    driver: local
+
+# ==========================================
+# Network — containers communicate by name
+# ==========================================
+networks:
+  taskmanager-net:
+    driver: bridge
