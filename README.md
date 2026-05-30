@@ -1,238 +1,155 @@
-# 📚 Student Task Manager — Full-Stack Portfolio Project
-
-> A production-ready full-stack web application built with **Java Spring Boot** + **React.js**  
-> Featuring JWT auth, REST APIs, MySQL, Docker, and a modern responsive UI.
-
+# 📚 Student Task Manager
+ 
+> A production-grade full-stack task management application built with
+> **Java Spring Boot**, **React.js**, **MySQL**, and **Docker**.
+> Featuring JWT auth, RESTful APIs, dark mode, filtering, pagination, and Docker Compose.
+ 
+![Java](https://img.shields.io/badge/Java-17-orange?style=flat-square&logo=java)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2-6DB33F?style=flat-square&logo=spring)
+![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?style=flat-square&logo=mysql)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+ 
 ---
-
-## 🏗️ Architecture Overview
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                    FRONTEND (React.js)                   │
-│  React Router │ Axios │ Context API │ Tailwind CSS       │
-│  Port: 3000                                              │
-└─────────────────────┬───────────────────────────────────┘
-                      │ HTTP/REST (Axios + JWT Bearer)
-                      ▼
-┌─────────────────────────────────────────────────────────┐
-│                  BACKEND (Spring Boot)                   │
-│  Controller → Service → Repository → Entity              │
-│  Spring Security + JWT │ JPA/Hibernate │ Port: 8080      │
-└─────────────────────┬───────────────────────────────────┘
-                      │ JPA/Hibernate
-                      ▼
-┌─────────────────────────────────────────────────────────┐
-│                  DATABASE (MySQL 8)                      │
-│  users table │ tasks table │ Port: 3306                  │
-└─────────────────────────────────────────────────────────┘
-```
-
----
-
-## 🗂️ Folder Structure
-
-```
-student-task-manager/
-├── backend/                          # Spring Boot application
-│   ├── src/main/java/com/taskmanager/
-│   │   ├── config/                   # CORS, Security, Swagger configs
-│   │   ├── controller/               # REST API endpoints
-│   │   ├── dto/                      # Data Transfer Objects
-│   │   │   ├── request/              # Incoming request payloads
-│   │   │   └── response/             # Outgoing response payloads
-│   │   ├── entity/                   # JPA Entities (User, Task)
-│   │   ├── exception/                # Global exception handling
-│   │   ├── repository/               # Spring Data JPA repositories
-│   │   ├── security/                 # JWT filter, util, user details
-│   │   │   └── jwt/
-│   │   └── service/                  # Business logic interfaces
-│   │       └── impl/                 # Service implementations
-│   └── src/main/resources/
-│       └── application.properties    # DB config, JWT secret, etc.
-│
-├── frontend/                         # React application
-│   └── src/
-│       ├── components/
-│       │   ├── common/               # Button, Modal, Badge, Spinner
-│       │   ├── layout/               # Sidebar, Navbar, Layout
-│       │   ├── tasks/                # TaskCard, TaskForm, TaskFilter
-│       │   ├── auth/                 # LoginForm, RegisterForm
-│       │   └── dashboard/            # StatsCard, ProgressChart
-│       ├── pages/                    # Login, Register, Dashboard, Tasks
-│       ├── context/                  # AuthContext (JWT state)
-│       ├── hooks/                    # useTasks, useAuth custom hooks
-│       ├── services/                 # api.js (Axios instance + interceptors)
-│       └── utils/                    # helpers, formatters
-│
-├── docker-compose.yml                # Orchestrates all 3 containers
-├── .env.example                      # Example environment variables
-└── README.md
-```
-
----
-
+ 
 ## ✨ Features
-
-### Authentication
-- User registration & login
-- BCrypt password hashing
-- JWT token generation & validation
-- Protected routes (frontend + backend)
-- Role support: `STUDENT`, `ADMIN`
-
-### Task Management
-- Create, Read, Update, Delete tasks
-- Task statuses: `PENDING` | `IN_PROGRESS` | `COMPLETED`
-- Task priorities: `LOW` | `MEDIUM` | `HIGH`
-- Due date tracking with deadline highlighting
-- Search by title
-- Filter by status and priority
-- Pagination + sorting (due date, priority, created date)
-
-### Dashboard
-- Task statistics (total, completed, pending, overdue)
-- Progress visualization
-- Recent tasks overview
-
-### UI/UX
-- Dark / Light mode toggle
-- Fully responsive (mobile-first)
-- Toast notifications
-- Confirmation modals
-- Loading indicators
-- Empty states
-- Form validation
-
+ 
+- **JWT Authentication** — Register, login, BCrypt password hashing, 24-hour tokens
+- **Full CRUD** — Create, read, update, delete tasks with ownership verification
+- **Smart Filtering** — Filter by status, priority, search by title
+- **Pagination & Sorting** — Configurable page size, sort by any field
+- **Dashboard** — Statistics cards, completion rate progress bar
+- **Dark / Light Mode** — Persisted to localStorage, respects OS preference
+- **Responsive UI** — Mobile-friendly sidebar with hamburger menu
+- **Swagger Docs** — Interactive API docs at `/swagger-ui.html`
+- **Docker Ready** — One command to run all 3 services
+ 
 ---
-
-## 🚀 Quick Start
-
-### Prerequisites
-- Docker & Docker Compose installed
-- (For local dev) Java 17+, Node.js 18+, Maven 3.8+, MySQL 8
-
-### Option 1: Docker (Recommended)
-
+ 
+## 🏗️ Architecture
+ 
+```
+Frontend (React + Nginx :3000)
+        ↕ HTTP/JWT
+Backend (Spring Boot :8080)
+        ↕ JPA/SQL
+Database (MySQL :3306)
+```
+ 
+**Backend layers:** Controller → Service → Repository → Entity
+**Frontend layers:** Pages → Components → Hooks → Services (Axios)
+ 
+---
+ 
+## 🚀 Quick Start (Docker)
+ 
 ```bash
-# Clone the repo
 git clone https://github.com/yourname/student-task-manager.git
 cd student-task-manager
-
-# Copy environment file
 cp .env.example .env
-
-# Start all services
 docker-compose up --build
-
-# Access:
-#   Frontend  → http://localhost:3000
-#   Backend   → http://localhost:8080
-#   Swagger   → http://localhost:8080/swagger-ui.html
 ```
-
-### Option 2: Local Development
-
-**Backend:**
+ 
+| Service   | URL                              |
+|-----------|----------------------------------|
+| Frontend  | http://localhost:3000            |
+| API       | http://localhost:8080            |
+| Swagger   | http://localhost:8080/swagger-ui.html |
+ 
+---
+ 
+## 🔧 Local Development
+ 
+**Backend** (requires Java 17 + MySQL):
 ```bash
 cd backend
-# Update src/main/resources/application.properties with your MySQL credentials
+# Edit src/main/resources/application.properties
 mvn spring-boot:run
 ```
-
-**Frontend:**
+ 
+**Frontend** (requires Node.js 18+):
 ```bash
 cd frontend
 npm install
 npm start
 ```
-
+ 
 ---
-
-## 🔑 Environment Variables
-
-Create a `.env` file in the project root:
-
+ 
+## 📡 API Endpoints
+ 
+| Method | Endpoint              | Auth | Description            |
+|--------|-----------------------|------|------------------------|
+| POST   | /api/auth/register    | No   | Register new account   |
+| POST   | /api/auth/login       | No   | Login, receive JWT     |
+| GET    | /api/tasks            | Yes  | List tasks (paginated) |
+| GET    | /api/tasks/stats      | Yes  | Dashboard statistics   |
+| GET    | /api/tasks/{id}       | Yes  | Get single task        |
+| POST   | /api/tasks            | Yes  | Create task            |
+| PUT    | /api/tasks/{id}       | Yes  | Update task            |
+| DELETE | /api/tasks/{id}       | Yes  | Delete task            |
+ 
+**Filter examples:**
+```
+GET /api/tasks?status=PENDING&priority=HIGH&page=0&size=10&sortBy=dueDate&sortDir=asc
+GET /api/tasks?search=exam
+```
+ 
+---
+ 
+## 🗄️ Database Schema
+ 
+```sql
+users  (id, username, email, password, full_name, role, active, created_at, updated_at)
+tasks  (id, title, description, status, priority, due_date, user_id FK, created_at, updated_at)
+```
+ 
+---
+ 
+## 🔐 Environment Variables
+ 
 ```env
-# MySQL
 MYSQL_ROOT_PASSWORD=rootpass
 MYSQL_DATABASE=taskmanager_db
 MYSQL_USER=taskuser
 MYSQL_PASSWORD=taskpass
-
-# JWT
-JWT_SECRET=your-very-long-super-secret-key-at-least-256-bits
+JWT_SECRET=your-32-char-secret-key-here
 JWT_EXPIRATION=86400000
-
-# Backend
-BACKEND_PORT=8080
-
-# Frontend
 REACT_APP_API_URL=http://localhost:8080
 ```
-
+ 
 ---
-
-## 📡 API Endpoints
-
-### Auth
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/auth/register` | Register new user |
-| POST | `/api/auth/login` | Login & receive JWT |
-
-### Tasks (all require JWT)
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/tasks` | Get all tasks (paginated) |
-| GET | `/api/tasks/{id}` | Get single task |
-| POST | `/api/tasks` | Create task |
-| PUT | `/api/tasks/{id}` | Update task |
-| DELETE | `/api/tasks/{id}` | Delete task |
-| GET | `/api/tasks?status=PENDING` | Filter by status |
-| GET | `/api/tasks?priority=HIGH` | Filter by priority |
-| GET | `/api/tasks?search=keyword` | Search by title |
-
-### Users
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/users/profile` | Get current user profile |
-| PUT | `/api/users/profile` | Update profile |
-
+ 
+## 🧪 Testing
+ 
+Import `docs/TaskManager.postman_collection.json` into Postman.
+The collection auto-saves the JWT token after login.
+ 
 ---
-
-## 🧪 Testing with Postman
-
-1. Import `docs/TaskManager.postman_collection.json`
-2. Set `baseUrl` variable to `http://localhost:8080`
-3. Run **Register**, then **Login** (token auto-saved to `{{jwt_token}}`)
-4. All task endpoints auto-attach the token
-
+ 
+## 📁 Project Structure
+ 
+```
+student-task-manager/
+├── backend/          Spring Boot (Java 17, Maven)
+├── frontend/         React 18 (Axios, React Router)
+├── docs/             Postman collection, SQL schema
+├── docker-compose.yml
+└── .env.example
+```
+ 
 ---
-
-## 🏛️ Architecture Decisions
-
-| Decision | Rationale |
-|----------|-----------|
-| Spring Boot layered architecture | Separation of concerns, testability, industry standard |
-| DTOs (Data Transfer Objects) | Decouple API contract from database schema, prevent over-fetching |
-| Spring Security + JWT | Stateless auth, scalable, no session storage needed |
-| Global Exception Handler | Consistent error responses across all endpoints |
-| React Context API | Lightweight auth state management (Redux overkill for this scope) |
-| Axios interceptors | Centralized JWT injection + 401 redirect handling |
-| Docker Compose | One-command startup, environment parity, portfolio-ready |
-
+ 
+## 🛠️ Built With
+ 
+Java 17 · Spring Boot 3.2 · Spring Security · Spring Data JPA · Hibernate
+MySQL 8 · Lombok · JJWT · SpringDoc OpenAPI · Maven
+React 18 · React Router v6 · Axios · react-hot-toast · date-fns
+Docker · Docker Compose · Nginx
+ 
 ---
-
-## 📖 Learning Outcomes
-
-Building this project teaches you:
-- REST API design with Spring Boot
-- JWT-based stateless authentication
-- JPA/Hibernate ORM + database relationships
-- React hooks, context, and component patterns
-- Frontend-backend integration with Axios
-- Docker containerization
-- Responsive UI design
-- Global error handling
-- Clean architecture & SOLID principles
+ 
+## 📄 License
+ 
+MIT — free to use for personal and portfolio projects.
